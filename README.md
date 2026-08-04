@@ -2,7 +2,15 @@
 
 Fine-tuning [`t5-base`](https://huggingface.co/t5-base) for extractive question answering on the Bangla SQuAD dataset ([csebuetnlp/squad_bn](https://huggingface.co/datasets/csebuetnlp/squad_bn)). Evaluated using Exact Match (EM) and F1 score.
 
-This is a companion experiment to [bangla-qa-banglat5](../bangla-qa-banglat5), using a general-purpose English T5 model instead of the Bangla-specific BanglaT5. The goal is to compare how a multilingual/Bangla-specific model performs against a strong English-pretrained baseline on Bangla text.
+## Related Experiments
+
+Part of a 3-way comparison of QA architectures on Bangla SQuAD:
+
+| Repo | Model | Architecture |
+|------|-------|--------------|
+| [bangla-qa-banglat5](https://github.com/RobinDoughnut/bangla-qa-banglat5) | BanglaT5 | Encoder-Decoder, Bangla-pretrained |
+| **bangla-t5-finetune-qa** (this repo) | T5-base | Encoder-Decoder, English-pretrained |
+| [mbert-finetune-banglaSQUAD](https://github.com/RobinDoughnut/mbert-finetune-banglaSQUAD) | mBERT | Encoder-only, span extraction |
 
 ## Approach
 
