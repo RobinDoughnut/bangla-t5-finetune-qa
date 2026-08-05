@@ -20,28 +20,17 @@ T5-base is a seq2seq model that generates the answer as text given the question 
 |---|---|---|
 | Pretrained on | Bangla corpus | English C4 |
 | Architecture | Encoder-Decoder | Encoder-Decoder |
-| Parameters | ~248M | ~248M |
+| Parameters | 247,577,856 | 222,903,552 |
 | Output | Generated answer text | Generated answer text |
 | Input format | `"question: Q context: C"` | `"question: Q context: C"` |
-
-## Model Stats
-
-| Metric | Value |
-|--------|-------|
-| Trainable parameters | 247,577,856 |
-| Total parameters | 247,577,856 |
-| Model size (fp32) | ~946 MB |
-| Time per epoch | see training logs |
-
-> Timing is printed to stdout after each epoch during training.
 
 ## Dataset
 
 | Split | Examples |
 |-------|----------|
-| Train | ~68,000 |
-| Validation | ~1,250 |
-| Test | ~1,250 |
+| Train | 68,674 |
+| Validation | 1,251 |
+| Test | 1,252 |
 
 (Unanswerable questions are excluded.)
 
@@ -102,7 +91,34 @@ Saves the best checkpoint to `outputs/model/best/`. Model stats and per-epoch ti
 python src/evaluate_model.py
 ```
 
-Generates predictions with beam search (4 beams) and reports EM and F1 on validation and test splits.
+Generates predictions with beam search (4 beams) and reports EM, F1, and BERTScore-F1 on validation and test splits.
+
+## Results
+
+**Model stats:**
+
+| Metric | Value |
+|--------|-------|
+| Trainable parameters | 222,903,552 |
+| Total parameters | 222,903,552 |
+| Model size (fp32) | 850.3 MB |
+
+**Training** (RTX 4070, effective batch size 16):
+
+| Epoch | Eval loss | Time |
+|-------|-----------|------|
+| 1 | 0.3681 | 33.3 min |
+| 2 | 0.3661 | 33.3 min |
+| 3 | 0.3655 | 33.3 min |
+
+**Evaluation** (BERTScore-F1 uses `bert-base-multilingual-cased`, unrescaled, max over gold references):
+
+| Split | EM | F1 | BERTScore-F1 | N |
+|-------|-----|-----|--------------|-------|
+| Validation | 0.00 | 0.00 | 1.59 | 1,251 |
+| Test | 0.00 | 0.00 | 1.65 | 1,252 |
+
+> **Finding:** eval loss looks deceptively good (0.37) because the teacher-forced loss is easy to minimize on short target sequences, but at actual generation time T5-base almost never produces valid Bangla text — predictions are overwhelmingly empty or whitespace-only. Its English-pretrained SentencePiece vocabulary has essentially no meaningful coverage of Bangla script. This is the central result of the 3-way comparison: a Bangla-aware tokenizer/pretraining (see [bangla-qa-banglat5](https://github.com/RobinDoughnut/bangla-qa-banglat5)) isn't a marginal improvement here, it's a hard requirement.
 
 ## Project Structure
 
